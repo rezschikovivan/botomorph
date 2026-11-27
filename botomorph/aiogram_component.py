@@ -6,6 +6,7 @@ from aiogram.types import Message, KeyboardButton, InlineKeyboardButton, ReplyKe
 from aiogram.filters import BaseFilter
 from aiogram.types import Message
 from aiogram import Bot, Dispatcher
+from aiogram.client.session.aiohttp import AiohttpSession
 
 #компонент должен реализовать абстрактный класс, проверить с помощю: AiogramFilter()
 class AiogramFilter(BaseFilterImplementor):
@@ -22,12 +23,12 @@ class AiogramFilter(BaseFilterImplementor):
                         result = await f(event)
                     else:
                         result = f(event)
-                    
+
                     if not result:
                         return False
                 return True
         return CustomFilter(f)
-    
+
     def photo(self):
         async def check_photo(message: Message) -> bool:
             return bool(message.photo)
@@ -74,24 +75,24 @@ class AiogramMsg(BaseMsg):
         return Message
     async def answer(self, text):
         return await self.msg.answer(text)
-    
+
     async def reply(self, text):
         return await self.msg.reply(text)
-    
+
     async def delete(self):
         return await self.msg.delete()
-    
+
     async def send_reply_kboard(self, keyboard: Keyboard, text: str | None = None):
         reply_markup = self._create_reply_keyboard(keyboard)
         await self.msg.answer(
-            text, 
+            text,
             reply_markup=reply_markup
         )
 
     async def send_inline_kboard(self, keyboard: Keyboard, text: str | None = None):
         inline_markup = self._create_inline_keyboard(keyboard)
         await self.msg.answer(
-            text, 
+            text,
             reply_markup=inline_markup
     )
 
@@ -99,7 +100,7 @@ class AiogramMsg(BaseMsg):
     def _create_reply_keyboard(self, keyboard: Keyboard) -> ReplyKeyboardMarkup:
         """Создаёт ReplyKeyboardMarkup из объекта Keyboard"""
         rows = self._build_button_rows(keyboard, is_inline=False)
-    
+
         return ReplyKeyboardMarkup(
             keyboard=rows,
             resize_keyboard=True,
@@ -109,23 +110,23 @@ class AiogramMsg(BaseMsg):
     def _create_inline_keyboard(self, keyboard: Keyboard) -> InlineKeyboardMarkup:
         """Создаёт InlineKeyboardMarkup из объекта Keyboard"""
         rows = self._build_button_rows(keyboard, is_inline=True)
-    
+
         return InlineKeyboardMarkup(inline_keyboard=rows)
 
     def _build_button_rows(self, keyboard: Keyboard, is_inline: bool):
         """Внутренний метод для построения рядов кнопок"""
-        
+
         rows = []
         current_row = []
         current_row_index = 0
-        
+
         for button in keyboard.buttons:
             if button.row != current_row_index:
                 if current_row:
                     rows.append(current_row)
                 current_row = []
                 current_row_index = button.row
-            
+
             if is_inline:
                 # Inline кнопка
                 if button.is_url:
@@ -138,9 +139,9 @@ class AiogramMsg(BaseMsg):
             else:
                 # Reply кнопка
                 btn = KeyboardButton(text=button.text)
-            
+
             current_row.append(btn)
-        
+
         if current_row:
             rows.append(current_row)
         return rows
@@ -149,35 +150,35 @@ class AiogramMsg(BaseMsg):
     @property
     def date(self):
         return self.msg.date
-    
+
     @property
     def text(self):
         return self.msg.text or ""
-    
+
     @property
     def photo(self):
         return self.msg.photo[-1] if self.msg.photo else None
-    
+
     @property
     def document(self):
         return self.msg.document
-    
+
     @property
     def audio(self):
         return self.msg.audio
-    
+
     @property
     def video(self):
         return self.msg.video
-    
+
     @property
     def location(self):
         return self.msg.location
-    
+
     @property
     def voice(self):
         return self.msg.voice
-    
+
     @property
     async def sender(self):
         user = self.msg.from_user
@@ -196,9 +197,10 @@ class AiogramComponent(BaseComponent):
     def get_messager(cls):
         return AiogramMsg
     @classmethod
-    def add_bot(cls, token:str):
+    def add_bot(cls, token: str):
         if token not in cls.bots.keys():
-            cls.bots[token] = Bot(token=token)
+            proxy = getattr(cls, "PROXY", None) or None
+            cls.bots[token] = Bot(token=token, session=AiohttpSession(proxy=proxy))
             cls.dispatchers[token] = Dispatcher()
     @classmethod
     def register_handler(cls, token, method, *filters):
