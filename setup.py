@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 from botomorph import __version__
 
-  
+
 readme_literal = """
 # botomorph
 
@@ -93,28 +93,23 @@ Basic functionality is now available using aiogram and vkbottle. It currently la
 """
 
 
-
-
 setup(
-  name='botomorph',
-  version = __version__,
-  author='rezschikovivan',
-  author_email='rezschikovivan@gmail.com',
-  description='Framework to creating bots',
-  long_description=readme_literal,
-  long_description_content_type='text/markdown',
-  url='https://github.com/rezschikovivan/botomorph',
-  packages=find_packages(),
-  install_requires=[
-    'vkbottle==4.8.0', 
-    'aiogram==3.27.0'
+    name="botomorph",
+    version=__version__,
+    author="rezschikovivan",
+    author_email="rezschikovivan@gmail.com",
+    description="Framework to creating bots",
+    long_description=readme_literal,
+    long_description_content_type="text/markdown",
+    url="https://github.com/rezschikovivan/botomorph",
+    packages=find_packages(),
+    install_requires=["vkbottle==4.8.0", "aiogram==3.27.0"],
+    classifiers=[
+        "Programming Language :: Python :: 3.14",
+        "License :: OSI Approved :: MIT License",
+        "Operating System :: OS Independent",
     ],
-  classifiers=[
-    'Programming Language :: Python :: 3.14',
-    'License :: OSI Approved :: MIT License',
-    'Operating System :: OS Independent'
-  ],
-  keywords='botomorph bot bots asynchronous framework aiogram vkbottle',
-  project_urls= {},
-  python_requires='>=3.12.0'
+    keywords="botomorph bot bots asynchronous framework aiogram vkbottle",
+    project_urls={},
+    python_requires=">=3.12.0",
 )
