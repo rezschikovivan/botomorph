@@ -1,6 +1,7 @@
 """botomorph
 Ленивая инициализация компоненотов
 """
+
 import sys
 from types import ModuleType
 
@@ -8,17 +9,29 @@ __version__ = "1.0.0"
 
 # import mapping to objects in other modules
 all_by_module = {
-    "botomorph.core":["start_bots", "BaseComponent", "ClsHandler", "ClsComponenter", "CoreMeta", "set_cmpnts_registrator", "set_handlers_registrator"],
+    "botomorph.core": [
+        "start_bots",
+        "BaseComponent",
+        "ClsHandler",
+        "ClsComponenter",
+        "CoreMeta",
+        "set_cmpnts_registrator",
+        "set_handlers_registrator",
+    ],
     "botomorph.handle": ["Handler"],
     "botomorph.message": ["BaseMsg", "Sender", "Keyboard", "Button", "MsgFactory"],
-    "botomorph.filter":["Filter", "ABCFilter"],
-    "botomorph.aiogram_component": ["AiogramComponent", "AiogramFilter", "AiogramMsger"],
-    "botomorph.vkbottle_component": ["VKBottleComponent", "VKFilter", "VKMsger"]
+    "botomorph.filter": ["Filter", "ABCFilter"],
+    "botomorph.aiogram_component": [
+        "AiogramComponent",
+        "AiogramFilter",
+        "AiogramMsger",
+    ],
+    "botomorph.vkbottle_component": ["VKBottleComponent", "VKFilter", "VKMsger"],
 }
 
 # modules that should be imported when accessed as attributes of werkzeug
-attribute_modules = frozenset(["core" ])
-#item:module
+attribute_modules = frozenset(["core"])
+# item:module
 object_origins = {}
 for Module, items in all_by_module.items():
     for item in items:
@@ -36,7 +49,7 @@ class Module(ModuleType):
             return getattr(module, name)
         elif name in attribute_modules:
             __import__("botomorph." + name)
-        return 
+        return
 
     def __dir__(self):
         """Just show what we want to show."""
@@ -55,10 +68,19 @@ class Module(ModuleType):
         )
         return result
 
+
 from botomorph.message import BaseMsg, Sender, Keyboard, Button
 from botomorph.handle import Handler
 from botomorph.filter import Filter, BaseFilterImplementor
-from botomorph.core import start_bots, BaseComponent, ClsHandler, ClsComponenter, CoreMeta, set_cmpnts_registrator, set_handlers_registrator
+from botomorph.core import (
+    start_bots,
+    BaseComponent,
+    ClsHandler,
+    ClsComponenter,
+    CoreMeta,
+    set_cmpnts_registrator,
+    set_handlers_registrator,
+)
 
 # keep a reference to this module so that it's not garbage collected
 old_module = sys.modules["botomorph"]
@@ -72,8 +94,26 @@ new_module.__dict__.update(
         "__path__": __path__,
         "__doc__": __doc__,
         "__version__": __version__,
-        "__all__": tuple(object_origins) + tuple(attribute_modules) 
-        #импортировать сразу
-        + tuple([BaseComponent, ClsHandler, ClsComponenter, CoreMeta, set_cmpnts_registrator, set_handlers_registrator,start_bots, Filter, Handler, BaseFilterImplementor, BaseMsg, Sender, Keyboard, Button])
+        "__all__": tuple(object_origins)
+        + tuple(attribute_modules)
+        # импортировать сразу
+        + tuple(
+            [
+                BaseComponent,
+                ClsHandler,
+                ClsComponenter,
+                CoreMeta,
+                set_cmpnts_registrator,
+                set_handlers_registrator,
+                start_bots,
+                Filter,
+                Handler,
+                BaseFilterImplementor,
+                BaseMsg,
+                Sender,
+                Keyboard,
+                Button,
+            ]
+        ),
     }
 )
